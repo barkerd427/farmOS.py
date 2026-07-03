@@ -57,3 +57,29 @@ async def test_helper_upload_delegates():
         doc = await farm.asset.upload("animal", "a-1", "image", "cert.pdf", b"bytes")
     assert seen[0].url.path == "/api/asset/animal/a-1/image"
     assert doc["data"]["type"] == "file--file"
+
+
+@pytest.mark.anyio
+async def test_upload_rejects_hostile_filename():
+    def handler(request):
+        raise AssertionError("no request should be sent")
+
+    async with AsyncFarmClient(HOST, transport=httpx.MockTransport(handler)) as farm:
+        with pytest.raises(ValueError):
+            await farm.resource.upload(
+                "asset", "animal", "a-1", "image",
+                filename='a".txt\r\nX-Evil: 1', content=b"x",
+            )
+
+
+@pytest.mark.anyio
+async def test_upload_rejects_hostile_field():
+    def handler(request):
+        raise AssertionError("no request should be sent")
+
+    async with AsyncFarmClient(HOST, transport=httpx.MockTransport(handler)) as farm:
+        with pytest.raises(ValueError):
+            await farm.resource.upload(
+                "asset", "animal", "a-1", "../log/observation",
+                filename="ok.txt", content=b"x",
+            )

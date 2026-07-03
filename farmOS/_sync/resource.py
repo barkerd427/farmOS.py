@@ -129,6 +129,10 @@ class ResourceBase:
         (https://www.drupal.org/node/3024331). Returns the created file's
         JSON:API document.
         """
+        if not field or "/" in field or field in (".", ".."):
+            raise ValueError(f"invalid field name: {field!r}")
+        if not filename or any(c in filename for c in ('"', "\r", "\n", "\x00")):
+            raise ValueError(f"invalid filename: {filename!r}")
         path = (
             self._get_resource_path(entity_type, bundle, resource_id) + "/" + field
         )

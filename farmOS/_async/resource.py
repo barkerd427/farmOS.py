@@ -116,6 +116,34 @@ class ResourceBase:
         response.raise_for_status()
         return response
 
+    async def upload(
+        self, entity_type, bundle=None, resource_id=None, field=None, *,
+        filename, content,
+    ):
+        """Upload one binary file to an existing resource's file/image field.
+
+        Drupal core JSON:API binary upload: a raw-bytes POST (no base64, no
+        multipart) to the UUID-bearing field route, which creates the
+        file--file entity AND links it onto the field in a single request
+        (https://www.drupal.org/node/3024331). Returns the created file's
+        JSON:API document.
+        """
+        path = (
+            self._get_resource_path(entity_type, bundle, resource_id) + "/" + field
+        )
+        response = await self.client.request(
+            method="POST",
+            url=path,
+            content=content,
+            headers={
+                "Content-Type": "application/octet-stream",
+                "Content-Disposition": f'file; filename="{filename}"',
+                "Accept": "application/vnd.api+json",
+            },
+        )
+        response.raise_for_status()
+        return response.json()
+
     @staticmethod
     def _get_resource_path(entity_type, bundle=None, record_id=None):
         """Helper function that builds paths to jsonapi resources."""
@@ -172,6 +200,16 @@ class ResourceHelperBase:
     async def delete(self, bundle, id):
         return await self.resource_api.delete(
             entity_type=self.entity_type, bundle=bundle, id=id
+        )
+
+    async def upload(self, bundle, resource_id, field, filename, content):
+        return await self.resource_api.upload(
+            entity_type=self.entity_type,
+            bundle=bundle,
+            resource_id=resource_id,
+            field=field,
+            filename=filename,
+            content=content,
         )
 
 

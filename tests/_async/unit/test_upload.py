@@ -4,7 +4,9 @@ import pytest
 from farmOS import AsyncFarmClient
 
 HOST = "http://farm.test"
-FILE_DOC = {"data": {"type": "file--file", "id": "f1", "attributes": {"filename": "cert.pdf"}}}
+FILE_DOC = {
+    "data": {"type": "file--file", "id": "f1", "attributes": {"filename": "cert.pdf"}}
+}
 
 
 def _upload_server(seen):
@@ -22,8 +24,12 @@ async def test_upload_posts_binary_to_field_route():
     seen = []
     async with AsyncFarmClient(HOST, transport=_upload_server(seen)) as farm:
         doc = await farm.resource.upload(
-            "asset", "animal", "a-1", "image",
-            filename="cert.pdf", content=b"%PDF-1.4 fake",
+            "asset",
+            "animal",
+            "a-1",
+            "image",
+            filename="cert.pdf",
+            content=b"%PDF-1.4 fake",
         )
     request = seen[0]
     assert request.method == "POST"
@@ -67,8 +73,12 @@ async def test_upload_rejects_hostile_filename():
     async with AsyncFarmClient(HOST, transport=httpx.MockTransport(handler)) as farm:
         with pytest.raises(ValueError):
             await farm.resource.upload(
-                "asset", "animal", "a-1", "image",
-                filename='a".txt\r\nX-Evil: 1', content=b"x",
+                "asset",
+                "animal",
+                "a-1",
+                "image",
+                filename='a".txt\r\nX-Evil: 1',
+                content=b"x",
             )
 
 
@@ -80,6 +90,10 @@ async def test_upload_rejects_hostile_field():
     async with AsyncFarmClient(HOST, transport=httpx.MockTransport(handler)) as farm:
         with pytest.raises(ValueError):
             await farm.resource.upload(
-                "asset", "animal", "a-1", "../log/observation",
-                filename="ok.txt", content=b"x",
+                "asset",
+                "animal",
+                "a-1",
+                "../log/observation",
+                filename="ok.txt",
+                content=b"x",
             )

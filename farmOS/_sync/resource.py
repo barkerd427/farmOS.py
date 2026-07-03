@@ -14,7 +14,11 @@ class ResourceBase:
         self.params = {}
 
     def _get_records(
-        self, entity_type, bundle=None, resource_id=None, params=None
+        self,
+        entity_type,
+        bundle=None,
+        resource_id=None,
+        params=None,
     ):
         """Helper function that checks to retrieve one record, one page or multiple pages of farmOS records"""
         if params is None:
@@ -30,7 +34,9 @@ class ResourceBase:
 
     def get(self, entity_type, bundle=None, params=None):
         return self._get_records(
-            entity_type=entity_type, bundle=bundle, params=params
+            entity_type=entity_type,
+            bundle=bundle,
+            params=params,
         )
 
     def get_id(self, entity_type, bundle=None, resource_id=None, params=None):
@@ -118,8 +124,14 @@ class ResourceBase:
         return response
 
     def upload(
-        self, entity_type, bundle=None, resource_id=None, field=None, *,
-        filename, content,
+        self,
+        entity_type,
+        bundle=None,
+        resource_id=None,
+        field=None,
+        *,
+        filename,
+        content,
     ):
         """Upload one binary file to an existing resource's file/image field.
 
@@ -133,9 +145,7 @@ class ResourceBase:
             raise ValueError(f"invalid field name: {field!r}")
         if not filename or any(c in filename for c in ('"', "\r", "\n", "\x00")):
             raise ValueError(f"invalid filename: {filename!r}")
-        path = (
-            self._get_resource_path(entity_type, bundle, resource_id) + "/" + field
-        )
+        path = self._get_resource_path(entity_type, bundle, resource_id) + "/" + field
         response = self.client.request(
             method="POST",
             url=path,

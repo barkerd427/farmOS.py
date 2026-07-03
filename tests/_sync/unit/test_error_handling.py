@@ -24,7 +24,9 @@ def test_get_raises_on_http_error():
 def test_send_raises_on_http_error():
     with FarmClient(HOST, transport=_error_transport(422)) as farm:
         with pytest.raises(httpx.HTTPStatusError):
-            farm.resource.send("log", "observation", {"attributes": {"name": "x"}})
+            farm.resource.send(
+                "log", "observation", {"attributes": {"name": "x"}}
+            )
 
 
 
